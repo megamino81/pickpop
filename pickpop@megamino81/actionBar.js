@@ -18,31 +18,31 @@ export class ActionBar {
         this._dragTimer = 0;
 
         this._actor = new St.BoxLayout({
-            style_class: 'text-actions-bar',
+            style_class: 'pickpop-bar',
             vertical: true,
             reactive: true,
             visible: false,
         });
         this._handle = new St.BoxLayout({
-            style_class: 'text-actions-handle',
+            style_class: 'pickpop-handle',
             reactive: true,
             track_hover: true,
         });
         this._handle.add_child(new St.Widget({
-            style_class: 'text-actions-grip',
+            style_class: 'pickpop-grip',
             x_expand: true,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         }));
         this._handle.connect('button-press-event', (_a, event) => this._onHandlePress(event));
-        this._row = new St.BoxLayout({style_class: 'text-actions-row'});
+        this._row = new St.BoxLayout({style_class: 'pickpop-row'});
         this._result = new St.BoxLayout({
-            style_class: 'text-actions-result',
+            style_class: 'pickpop-result',
             vertical: true,
             visible: false,
         });
         this._resultLabel = new St.Label({
-            style_class: 'text-actions-result-label',
+            style_class: 'pickpop-result-label',
             x_expand: true,
         });
         const ct = this._resultLabel.clutter_text;
@@ -51,7 +51,7 @@ export class ActionBar {
         ct.ellipsize = Pango.EllipsizeMode.NONE;
 
         this._copyResult = new St.Button({
-            style_class: 'text-actions-copy',
+            style_class: 'pickpop-copy',
             label: '결과 복사',
             x_align: Clutter.ActorAlign.END,
         });
@@ -66,14 +66,14 @@ export class ActionBar {
         const content = new St.BoxLayout({vertical: true, x_expand: true});
         content.add_child(this._resultLabel);
         this._scroll = new St.ScrollView({
-            style_class: 'text-actions-scroll',
+            style_class: 'pickpop-scroll',
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             overlay_scrollbars: true,
             width: RESULT_WIDTH,
         });
         this._scroll.add_child(content);
-        this._noteLabel = new St.Label({style_class: 'text-actions-note', visible: false});
+        this._noteLabel = new St.Label({style_class: 'pickpop-note', visible: false});
         this._result.add_child(this._noteLabel);
         this._result.add_child(this._scroll);
         this._result.add_child(this._copyResult);
@@ -115,7 +115,7 @@ export class ActionBar {
 
         for (const action of actions) {
             const button = new St.Button({
-                style_class: 'text-actions-button',
+                style_class: 'pickpop-button',
                 label: action.label,
                 can_focus: true,
             });
@@ -165,7 +165,7 @@ export class ActionBar {
         } catch (e) {
             if (token !== this._token)
                 return;
-            console.error(`[text-actions] ${action.id} failed`, e);
+            console.error(`[pickpop] ${action.id} failed`, e);
             this._showResult(`오류: ${e.message}`, true);
         }
     }

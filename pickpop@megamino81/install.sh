@@ -12,5 +12,5 @@ gnome-extensions pack --force --out-dir "$OUT" \
   --extra-source=log.js \
   --extra-source=actions \
   .
-gnome-extensions install --force "$OUT/text-actions@mypop.shell-extension.zip"
-echo "Installed. On Wayland, log out/in, then: gnome-extensions enable text-actions@mypop"
+gnome-extensions install --force "$OUT/pickpop@megamino81.shell-extension.zip"
+echo "Installed. On Wayland, log out/in, then: gnome-extensions enable pickpop@megamino81"

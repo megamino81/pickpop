@@ -1,4 +1,4 @@
-# Text Actions
+# Pickpop
 
 어느 앱에서든 텍스트를 마우스로 드래그하면 포인터 근처에 작은 액션 바가 나타나는 GNOME Shell 확장입니다.
 
@@ -18,15 +18,15 @@
 ## 설치
 
 ```sh
-cd text-actions@mypop
+cd pickpop@megamino81
 ./install.sh
 ```
 
 Wayland에서는 새로 설치한 확장을 로드하려면 **로그아웃 후 재로그인**이 필요합니다. 그 뒤 활성화합니다.
 
 ```sh
-gnome-extensions enable text-actions@mypop
-gnome-extensions info text-actions@mypop   # State: ACTIVE 이면 정상
+gnome-extensions enable pickpop@megamino81
+gnome-extensions info pickpop@megamino81   # State: ACTIVE 이면 정상
 ```
 
 > **교정 기능 참고:** DeepL Write API는 번역 API와 별개의 엔드포인트(`/v2/write/rephrase`)입니다. 사용 중인 DeepL 플랜(특히 Free)에서 지원되지 않으면 "교정(Write) API 접근이 거부되었습니다"라고 표시됩니다. 번역은 되는데 교정만 이 오류가 나면 플랜 문제입니다.
@@ -34,7 +34,7 @@ gnome-extensions info text-actions@mypop   # State: ACTIVE 이면 정상
 ## 설정
 
 ```sh
-gnome-extensions prefs text-actions@mypop
+gnome-extensions prefs pickpop@megamino81
 ```
 
 | 항목 | 설명 |
@@ -61,10 +61,10 @@ gnome-extensions prefs text-actions@mypop
 
 ## 문제 해결
 
-진단 로그를 보려면 `text-actions@mypop/log.js`에서 `DEBUG`를 `true`로 바꾸고 다시 설치한 뒤 재로그인합니다. 로그는 `[text-actions]` 접두사로 출력됩니다. (에러는 `DEBUG`와 무관하게 항상 기록됩니다.)
+진단 로그를 보려면 `pickpop@megamino81/log.js`에서 `DEBUG`를 `true`로 바꾸고 다시 설치한 뒤 재로그인합니다. 로그는 `[pickpop]` 접두사로 출력됩니다. (에러는 `DEBUG`와 무관하게 항상 기록됩니다.)
 
 ```sh
-journalctl -f -o cat /usr/bin/gnome-shell | grep -E "text-actions|JS ERROR"
+journalctl -f -o cat /usr/bin/gnome-shell | grep -E "pickpop|JS ERROR"
 ```
 
 | 증상 | 확인할 것 |
