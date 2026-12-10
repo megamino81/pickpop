@@ -15,8 +15,18 @@
 .text-actions-button:hover,
 .text-actions-button:focus { background-color: rgba(255, 255, 255, 0.14); }
 .text-actions-result { padding: 6px 8px 4px 8px; spacing: 6px; }
-.text-actions-scroll { width: 360px; max-height: 300px; }
 .text-actions-result-label { color: #f2f2f2; }
 .text-actions-result-label.error { color: #ff8a80; }
 .text-actions-copy { color: #9ecbff; font-size: 9.5pt; padding: 2px 6px; border-radius: 6px; }
 .text-actions-copy:hover { background-color: rgba(255, 255, 255, 0.14); }
+.text-actions-note { color: #9aa0a6; font-size: 9.5pt; }
+
+.text-actions-handle { min-height: 12px; border-radius: 8px; }
+.text-actions-handle:hover { background-color: rgba(255, 255, 255, 0.06); }
+.text-actions-grip {
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.3);
+}
+.text-actions-handle:hover .text-actions-grip { background-color: rgba(255, 255, 255, 0.55); }

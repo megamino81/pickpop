@@ -3,8 +3,8 @@ import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
 import {log} from './log.js';
 
-const FREE_URL = 'https://api-free.deepl.com/v2/translate';
-const PRO_URL = 'https://api.deepl.com/v2/translate';
+const FREE_HOST = 'https://api-free.deepl.com';
+const PRO_HOST = 'https://api.deepl.com';
 const CACHE_LIMIT = 100;
 
 const STATUS_MESSAGES = {
@@ -29,21 +29,49 @@ export class DeepLClient {
     }
 
     async translate(text, targetLang = 'KO') {
+        const json = await this._cached(`translate\n${targetLang}\n${text}`, () =>
+            this._post('/v2/translate', {text: [text], target_lang: targetLang}));
+        const translated = json.translations?.[0]?.text;
+        if (!translated)
+            throw new Error('DeepL 응답을 해석할 수 없습니다.');
+        return {text: translated};
+    }
+
+    /**
+     * Grammar/style correction via the DeepL Write API. target_lang is omitted
+     * on purpose so the text is corrected in its own (detected) language.
+     */
+    async rephrase(text) {
+        const json = await this._cached(`rephrase\n${text}`, () =>
+            this._post('/v2/write/rephrase', {text: [text]}, {write: true}));
+        const improved = json.improvements?.[0]?.text;
+        if (!improved)
+            throw new Error('DeepL 응답을 해석할 수 없습니다.');
+        return {text: improved};
+    }
+
+    async _cached(cacheKey, fetcher) {
+        if (this._cache.has(cacheKey))
+            return this._cache.get(cacheKey);
+        const json = await fetcher();
+        if (this._cache.size >= CACHE_LIMIT)
+            this._cache.delete(this._cache.keys().next().value);
+        this._cache.set(cacheKey, json);
+        return json;
+    }
+
+    async _post(path, payload, {write = false} = {}) {
         const key = this._settings.get_string('deepl-api-key').trim();
         if (!key)
             throw new Error('DeepL API 키가 없습니다. 확장 설정에서 입력하세요.');
 
-        const cacheKey = `${targetLang}\n${text}`;
-        if (this._cache.has(cacheKey))
-            return this._cache.get(cacheKey);
-
         // Free-plan keys end with ":fx" and must use the api-free host.
-        const url = key.endsWith(':fx') ? FREE_URL : PRO_URL;
+        const isFree = key.endsWith(':fx');
+        const url = (isFree ? FREE_HOST : PRO_HOST) + path;
         const msg = Soup.Message.new('POST', url);
         msg.request_headers.append('Authorization', `DeepL-Auth-Key ${key}`);
-        const body = JSON.stringify({text: [text], target_lang: targetLang});
         msg.set_request_body_from_bytes('application/json',
-            new GLib.Bytes(new TextEncoder().encode(body)));
+            new GLib.Bytes(new TextEncoder().encode(JSON.stringify(payload))));
 
         const bytes = await new Promise((resolve, reject) => {
             this._session.send_and_read_async(
@@ -57,25 +85,20 @@ export class DeepLClient {
         });
 
         const status = msg.get_status();
-        log('deepl http status', status);
-        const payload = new TextDecoder().decode(bytes.get_data());
+        log('deepl http status', path, status);
         if (status === Soup.Status.FORBIDDEN) {
-            const hint = `입력된 키: ${key.length}자, ':fx'로 끝남: ${key.endsWith(':fx') ? '예' : '아니오'}` +
-                ` / 서버: ${url.includes('api-free') ? 'Free' : 'Pro'}\n` +
+            if (write) {
+                throw new Error('교정(Write) API 접근이 거부되었습니다. ' +
+                    '키가 잘못되었거나, 사용 중인 DeepL 플랜이 Write API를 지원하지 않을 수 있습니다.');
+            }
+            const hint = `입력된 키: ${key.length}자, ':fx'로 끝남: ${isFree ? '예' : '아니오'}` +
+                ` / 서버: ${isFree ? 'Free' : 'Pro'}\n` +
                 '(Free 키는 39자이며 ":fx"로 끝납니다. 설정에서 다시 붙여 넣어 보세요.)';
             throw new Error(`${STATUS_MESSAGES[403]}\n${hint}`);
         }
         if (status !== Soup.Status.OK)
             throw new Error(STATUS_MESSAGES[status] ?? `DeepL 오류 (HTTP ${status})`);
 
-        const translated = JSON.parse(payload).translations?.[0]?.text;
-        if (!translated)
-            throw new Error('DeepL 응답을 해석할 수 없습니다.');
-
-        const result = {text: translated};
-        if (this._cache.size >= CACHE_LIMIT)
-            this._cache.delete(this._cache.keys().next().value);
-        this._cache.set(cacheKey, result);
-        return result;
+        return JSON.parse(new TextDecoder().decode(bytes.get_data()));
     }
 }
