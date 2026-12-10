@@ -1,0 +1,8 @@
+{
+  "uuid": "text-actions@mypop",
+  "name": "Text Actions",
+  "description": "Select text in any app to get a floating action bar: translate (DeepL), search, dictionary, copy.",
+  "shell-version": ["46"],
+  "settings-schema": "org.gnome.shell.extensions.text-actions",
+  "version": 1
+}
